@@ -29,15 +29,27 @@
 ## Запуск на Windows
 Требуется Go 1.23+ и WebView2 Runtime (на Windows).
 
-Запуск из корня проекта:
-    go run .
+Запуск в режиме разработки (Wails CLI):
+```powershell
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+wails dev
+```
 
-Сборка Windows EXE:
-    go build -ldflags="-s -w" -o FCPa.exe .
+Сборка Windows EXE (Wails production build tags обязательны):
+```powershell
+.\scripts\build-windows.ps1
+```
 
-Для скачивания зависимостей при первом запуске потребуется доступ к сети.
+Либо вручную:
+```powershell
+go build -tags "desktop,production" -ldflags "-s -w -H windowsgui" -o FCPa.exe .
+```
 
-База данных автоматически создаётся в %AppData%\FCPa\fcpa.db.
+Не запускайте обычный `go build` без тегов: он соберёт заглушку Wails, которая при запуске показывает ошибку о неправильных build tags.
+
+Для скачивания Go-зависимостей при первой сборке потребуется доступ к сети.
+
+База данных автоматически создаётся в `%AppData%\FCPa\fcpa.db`.
 
 ## Ограничения v0.1
 Пока не реализованы шаблоны бланков, редактирование справочников, экспорт PDF/Excel, синхронизация, авторизация и резервное копирование из интерфейса.
