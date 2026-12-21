@@ -27,19 +27,15 @@
 Суммы хранятся в целых копейках. Обновление прайса не меняет ранее созданные бланки.
 
 ## Запуск на Windows
-Требуется Go 1.23+, Wails CLI и WebView2 Runtime.
+Требуется Go 1.23+ и WebView2 Runtime (на Windows).
 
-Установка Wails CLI:
-    go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+Запуск из корня проекта:
+    go run .
 
-Проверка:
-    wails doctor
+Сборка Windows EXE:
+    go build -ldflags="-s -w" -o FCPa.exe .
 
-Запуск:
-    wails dev
-
-Сборка:
-    wails build -clean
+Для скачивания зависимостей при первом запуске потребуется доступ к сети.
 
 База данных автоматически создаётся в %AppData%\FCPa\fcpa.db.
 
