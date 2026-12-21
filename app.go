@@ -50,4 +50,28 @@ for _,sid:=range in.Services{if seen[sid]{continue};seen[sid]=true;var it FormIt
 out.CourierPay=out.LabTotal;res,e:=tx.Exec("INSERT INTO forms(lab_id,clinic_id,owner,animal,pet,age,sex,breed,created_at,lab_total,clinic_total) VALUES(?,?,?,?,?,?,?,?,?,?,?)",in.LabID,in.ClinicID,in.Owner,in.Animal,in.Pet,in.Age,in.Sex,in.Breed,now,out.LabTotal,out.ClinicTotal);if e!=nil{return Form{},e};out.ID,_=res.LastInsertId();for _,it:=range out.Items{if _,e=tx.Exec("INSERT INTO form_items(form_id,name,lab_price,clinic_price) VALUES(?,?,?,?)",out.ID,it.Name,it.LabPrice,it.ClinicPrice);e!=nil{return Form{},e}};if e=tx.Commit();e!=nil{return Form{},e};return out,nil}
 func(a *App)ListForms()([]Form,error){r,e:=a.db.Query("SELECT f.id,f.created_at,f.owner,f.animal,f.pet,f.age,f.sex,f.breed,l.name,c.name,f.lab_total,f.clinic_total FROM forms f JOIN labs l ON l.id=f.lab_id JOIN clinics c ON c.id=f.clinic_id ORDER BY f.id DESC LIMIT 300");if e!=nil{return nil,e};defer r.Close();o:=[]Form{};for r.Next(){var x Form;if e=r.Scan(&x.ID,&x.Date,&x.Owner,&x.Animal,&x.Pet,&x.Age,&x.Sex,&x.Breed,&x.Lab,&x.Clinic,&x.LabTotal,&x.ClinicTotal);e!=nil{return nil,e};x.CourierPay=x.LabTotal;o=append(o,x)};return o,r.Err()}
 func(a *App)GetForm(id int64)(Form,error){var x Form;e:=a.db.QueryRow("SELECT f.id,f.created_at,f.owner,f.animal,f.pet,f.age,f.sex,f.breed,l.name,c.name,f.lab_total,f.clinic_total FROM forms f JOIN labs l ON l.id=f.lab_id JOIN clinics c ON c.id=f.clinic_id WHERE f.id=?",id).Scan(&x.ID,&x.Date,&x.Owner,&x.Animal,&x.Pet,&x.Age,&x.Sex,&x.Breed,&x.Lab,&x.Clinic,&x.LabTotal,&x.ClinicTotal);if e!=nil{return x,e};x.CourierPay=x.LabTotal;r,e:=a.db.Query("SELECT name,lab_price,clinic_price FROM form_items WHERE form_id=? ORDER BY id",id);if e!=nil{return x,e};defer r.Close();x.Items=[]FormItem{};for r.Next(){var it FormItem;if e=r.Scan(&it.Name,&it.LabPrice,&it.ClinicPrice);e!=nil{return x,e};x.Items=append(x.Items,it)};return x,r.Err()}
-func(a *App)Dashboard()(map[string]int64,error){o:=map[string]int64{};for k,t:=range map[string]string{"labs":"labs","clinics":"clinics","forms":"forms"}{if e:=a.db.QueryRow("SELECT COUNT(*) FROM "+t).Scan(&o[k]);e!=nil{return nil,e}};var total int64;if e:=a.db.QueryRow("SELECT COALESCE(SUM(lab_total),0) FROM forms").Scan(&total);e!=nil{return nil,e};o["courierPay"]=total;return o,nil}
+func (a *App) Dashboard() (map[string]int64, error) {
+	o := map[string]int64{}
+
+	for k, t := range map[string]string{
+		"labs":    "labs",
+		"clinics": "clinics",
+		"forms":   "forms",
+	} {
+		var count int64
+		if err := a.db.QueryRow("SELECT COUNT(*) FROM " + t).Scan(&count); err != nil {
+			return nil, err
+		}
+		o[k] = count
+	}
+
+	var total int64
+	if err := a.db.QueryRow(
+		"SELECT COALESCE(SUM(lab_total), 0) FROM forms",
+	).Scan(&total); err != nil {
+		return nil, err
+	}
+	o["courierPay"] = total
+
+	return o, nil
+}
