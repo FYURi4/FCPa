@@ -5,7 +5,7 @@ type Lab struct{ID int64 `json:"id"`;Name string `json:"name"`}
 type Clinic struct{ID int64 `json:"id"`;Name string `json:"name"`}
 type Service struct{ID int64 `json:"id"`;Name string `json:"name"`;LabPrice int64 `json:"labPrice"`}
 type PriceRow struct{ServiceID int64 `json:"serviceId"`;Name string `json:"name"`;LabPrice int64 `json:"labPrice"`;ClinicPrice *int64 `json:"clinicPrice"`}
-type Template struct{ID int64 `+"`"+`json:"id"`+"`"+`;Name string `+"`"+`json:"name"`+"`"+`;ServiceIDs []int64 `+"`"+`json:"serviceIds"`+"`"+`}
+type Template struct{ID int64 ID int64 `json:"id"`;Name string `json:"name"`;ServiceIDs []int64 `json:"serviceIds"`}
 type FormInput struct{LabID int64 `json:"labId"`;ClinicID int64 `json:"clinicId"`;Owner string `json:"owner"`;Animal string `json:"animal"`;Pet string `json:"pet"`;Age string `json:"age"`;Sex string `json:"sex"`;Breed string `json:"breed"`;Services []int64 `json:"services"`}
 type FormItem struct{Name string `json:"name"`;LabPrice int64 `json:"labPrice"`;ClinicPrice int64 `json:"clinicPrice"`}
 type Form struct{ID int64 `json:"id"`;Date string `json:"date"`;Owner string `json:"owner"`;Animal string `json:"animal"`;Pet string `json:"pet"`;Age string `json:"age"`;Sex string `json:"sex"`;Breed string `json:"breed"`;Lab string `json:"lab"`;Clinic string `json:"clinic"`;LabTotal int64 `json:"labTotal"`;ClinicTotal int64 `json:"clinicTotal"`;CourierPay int64 `json:"courierPay"`;Items []FormItem `json:"items"`}
